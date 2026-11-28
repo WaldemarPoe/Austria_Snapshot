@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>atciv – Österreich als Strategiespiel</title>
+<meta name="description" content="Österreich als Strategiespiel-Karte: Hex-Gelände, Gemeinden, Bezirke und Regionen mit echten Daten von Statistik Austria, AMS, Eurostat, ESA und Wikidata.">
+<meta name="theme-color" content="#131e2a">
+<link rel="canonical" href="https://austria.poechhacker.net/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="style.css?v=6a41523c2a" integrity="sha384-A11QW++ZCNvjFImv2kEQc6ylv6Tw5mcmWAQRpASI3/UBhtdk3HZ3ZlykrG9NlEyG">
+</head>
+<body>
+<div id="app" inert>
+  <canvas id="map" aria-label="Karte von Österreich"></canvas>
+
+  <header id="topbar">
+    <button id="homeBtn" class="roundbtn" title="Ganz Österreich zeigen" aria-label="Ganz Österreich zeigen">★</button>
+    <div id="stats"></div>
+    <div class="spacer"></div>
+    <div id="searchWrap">
+      <input id="search" type="search" placeholder="Gemeinde, Bezirk, Land …" autocomplete="off" spellcheck="false" maxlength="60" aria-label="Suche">
+      <kbd>/</kbd>
+      <div id="searchRes" hidden></div>
+    </div>
+    <button class="sqbtn" id="btnStates" title="Bundesländer im Vergleich" aria-label="Bundesländer im Vergleich"></button>
+    <button class="sqbtn" id="btnShare" title="Teilen" aria-label="Teilen"></button>
+    <button class="sqbtn" id="btnHelp" title="Tastenkürzel" aria-label="Tastenkürzel">?</button>
+    <button class="sqbtn" id="btnAbout" title="Über die Karte und Quellen" aria-label="Über die Karte und Quellen"></button>
+  </header>
+
+  <div id="loading">Vermesse das Land …</div>
+
+  <canvas id="minimap" width="220" height="130" aria-label="Übersichtskarte"></canvas>
+
+  <div id="tooltip" hidden></div>
+
+  <div id="legend" hidden></div>
+
+  <nav id="bottombar">
+    <button class="chip gold" id="btnRes" data-tog="res">◆ Ressourcen</button>
+    <button class="chip gold" id="btnLayers">▦ Karte <span class="badge" id="layerCount">4</span></button>
+    <button class="chip lensq" data-lens="terrain">⛰ Gelände</button>
+    <button class="chip lensq" data-lens="density">◉ Dichte</button>
+    <button class="chip lensq" data-lens="brutto">€ Einkommen</button>
+    <button class="chip lensq" data-lens="alq">⚒ Arbeitslosigkeit</button>
+    <button class="chip" id="btnLenses">☰ Linsen ▾</button>
+  </nav>
+
+  <div id="layersMenu" class="popup" hidden></div>
+  <div id="lensMenu" class="popup big" hidden></div>
+
+  <aside id="panel" hidden>
+    <button class="close" id="panelClose" aria-label="Schließen">×</button>
+    <div id="panelBody"></div>
+  </aside>
+
+  <div id="modal" hidden>
+    <div class="modalCard">
+      <button class="close" id="modalClose" aria-label="Schließen">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div id="toast" hidden></div>
+</div>
+
+<!-- Hinweis vor dem Start. Die Karte (#app) bleibt gesperrt, bis er bestätigt ist. -->
+<div id="hinweis" role="dialog" aria-modal="true" aria-labelledby="hinweisTitel">
+  <div class="modalCard hinweisCard" tabindex="-1">
+    <h2 id="hinweisTitel">Kurz vorweg</h2>
+    <div id="hinweisText">
+      <p class="lead">Diese Karte ist eine rein private, nicht kommerzielle Demonstration. Sie zeigt, was moderne KI heute kann. Gebaut ist sie mit KI, aus Daten, die öffentlich und kostenfrei abrufbar sind.</p>
+      <ul class="hinweisListe">
+        <li><b>Ohne Gewähr.</b> Die Karte erhebt keinen Anspruch auf Vollständigkeit, Richtigkeit oder Aktualität. Werte können fehlen, veraltet sein oder bei der Aufbereitung verändert worden sein, etwa durch Rundung, zusammengelegte Gemeinden oder die Zuordnung zu Hexfeldern. Auch KI macht Fehler.</li>
+        <li><b>Keine amtliche Auskunft.</b> Die Karte ersetzt weder eine amtliche Statistik noch eine fachliche Beratung. Wer sich auf eine Zahl verlassen muss, prüft sie in der Originalquelle.</li>
+        <li><b>Öffentliche Quellen.</b> Alle Daten sind öffentlich und kostenfrei abrufbar, unter anderem bei Statistik Austria, AMS, WKO, Eurostat, ESA und Wikidata. Die Rechte daran bleiben bei den jeweiligen Herausgebern. Welche Zahl woher stammt, samt Stand und Lizenz, steht im Info-Fenster mit dem Buchsymbol rechts oben.</li>
+        <li><b>Keine Verbindung zu den Quellen.</b> Keine der genannten Stellen hat die Karte beauftragt, erstellt oder geprüft.</li>
+        <li><b>Keine Haftung.</b> Für Schäden, die aus der Nutzung der Karte entstehen, wird keine Haftung übernommen, soweit das gesetzlich zulässig ist.</li>
+        <li><b>Deine Daten.</b> Die Karte setzt keine Cookies, lädt nichts von fremden Servern und zählt keine Besuche. Was der Server technisch mitschreibt, steht unter Impressum und Datenschutz.</li>
+      </ul>
+    </div>
+    <p class="hinweisKnopf"><button class="chip gold" id="hinweisOk" type="button">Gelesen und verstanden, zur Karte</button></p>
+    <details class="hinweisRecht">
+      <summary>Impressum und Datenschutz</summary>
+      <div id="rechtText">
+        <h3>Impressum</h3>
+        <p>Medieninhaber und Betreiber ist Waldemar Pöchhacker, Wieselburg. Die Karte wird privat betrieben, ohne Gewerbe und ohne Unternehmen. Kontakt <a href="mailto:info@poechhacker.net">info@poechhacker.net</a>.</p>
+        <p class="note">Offenlegung nach § 25 Mediengesetz für eine private Website.</p>
+        <h3>Datenschutz</h3>
+        <p>Verantwortlich ist Waldemar Pöchhacker, Wieselburg, erreichbar unter <a href="mailto:info@poechhacker.net">info@poechhacker.net</a>.</p>
+        <p>Die Karte setzt keine Cookies, lädt nichts von fremden Servern und zählt keine Besuche. Wie jeder Webserver schreibt der Server beim Aufruf technische Zugriffsdaten mit (IP-Adresse, Zeitpunkt, aufgerufene Datei, Browser). Das dient nur dem sicheren Betrieb, gestützt auf das berechtigte Interesse nach Art. 6 Abs. 1 lit. f DSGVO. Die Daten werden nicht ausgewertet und nach rund zwei Wochen gelöscht.</p>
+        <p>Gehostet wird die Seite von der <a href="https://www.it-center.at/" target="_blank" rel="noopener noreferrer">IT-Center &amp; Kubid GmbH</a>, der Server steht in einem Rechenzentrum in Deutschland. Mehr zum Hosting steht in der <a href="https://www.it-center.at/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutzerklärung der IT-Center &amp; Kubid GmbH</a>.</p>
+        <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch. Beschweren kannst du dich bei der österreichischen <a href="https://www.dsb.gv.at/" target="_blank" rel="noopener noreferrer">Datenschutzbehörde</a>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+<script src="data.js?v=77045e71c6" integrity="sha384-OalK627T2gwnB8M5osUwi4/uMnuVI6eHH+CMTG0WQ8bhSQoBXdhkUuS7aGOH3XY0"></script>
+<script src="app.js?v=855e31e9b4" integrity="sha384-Oc4lNWTJjcf2Ht/BRlf4LBgmrjRlbjnX66CCGtFnGhN6FuETdEGPMOGgC2bq9hoc"></script>
+</body>
+</html>
