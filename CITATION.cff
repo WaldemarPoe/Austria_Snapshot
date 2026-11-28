@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Wenn du die Karte, den Code oder die Daten verwendest, nenne bitte Namen und Link. Danke!"
+title: "Austria_Snapshot. Österreich als Strategiespiel"
+abstract: "Eine Hex-Karte von Österreich mit den öffentlich einsehbaren Zahlen von Statistik Austria, AMS, WKO, Eurostat, ESA und Wikidata. Ein privates Projekt, das Zahlen sichtbar macht und zeigt, was KI heute kann."
+type: software
+authors:
+  - given-names: Waldemar
+    family-names: Pöchhacker
+repository-code: "https://github.com/WaldemarPoe/Austria_Snapshot"
+url: "https://austria.poechhacker.net"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - Österreich
+  - Karte
+  - Open Data
+  - Statistik
+  - Datenvisualisierung
+  - KI
+date-released: 2026-11-28

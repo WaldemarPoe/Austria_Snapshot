@@ -108,6 +108,8 @@ Wer die Karte, den Code oder die Daten verwendet, zeigt oder weiterbaut, freut m
 
 > Austria_Snapshot, Waldemar Pöchhacker, https://github.com/WaldemarPoe/Austria_Snapshot
 
+Fertige Angaben für Arbeiten und Literaturlisten gibt es rechts bei „About“ unter „Cite this repository“.
+
 Die Quellenangaben der Datenherausgeber gelten weiter und gehören mit dazu.
 
 ## Lizenz
